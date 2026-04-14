@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wanilo — Workflow Complet & Checklist</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F0F2FF;color:#1A1A2E}
+  .header{background:linear-gradient(135deg,#1A1E9E,#2B2FDE);padding:40px;text-align:center;color:white}
+  .header h1{font-size:32px;font-weight:800;letter-spacing:-0.5px}
+  .header p{opacity:0.8;margin-top:8px;font-size:15px}
+  .logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:16px}
+  .logo-text{font-size:28px;font-weight:800;letter-spacing:-1px}
+  .container{max-width:1200px;margin:0 auto;padding:32px 24px}
+  .progress-bar{background:white;border-radius:16px;padding:20px 28px;margin-bottom:32px;box-shadow:0 2px 12px rgba(43,47,222,.08);display:flex;align-items:center;gap:20px}
+  .progress-label{font-size:14px;color:#6B7280;white-space:nowrap}
+  .progress-track{flex:1;height:10px;background:#F3F4F6;border-radius:5px;overflow:hidden}
+  .progress-fill{height:100%;background:linear-gradient(90deg,#2B2FDE,#10B981);border-radius:5px;transition:width .5s}
+  .progress-count{font-size:14px;font-weight:700;color:#2B2FDE;white-space:nowrap}
+  .section{margin-bottom:36px}
+  .section-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;cursor:pointer;user-select:none}
+  .section-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .section-title{font-size:20px;font-weight:800;color:#1A1A2E}
+  .section-sub{font-size:13px;color:#6B7280;margin-top:2px}
+  .section-count{margin-left:auto;font-size:13px;font-weight:700;color:#9CA3AF;background:#F3F4F6;padding:4px 10px;border-radius:20px}
+  .toggle{font-size:18px;color:#9CA3AF;transition:transform .2s}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px}
+  .card{background:white;border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(43,47,222,.06);border-left:4px solid transparent}
+  .card.done{border-left-color:#10B981;background:#FAFFFE}
+  .card.pending{border-left-color:#E5E7EB}
+  .card.critical{border-left-color:#EF4444}
+  .card.warning{border-left-color:#F59E0B}
+  .card-header{display:flex;align-items:flex-start;gap:12px}
+  .checkbox{width:22px;height:22px;border-radius:6px;border:2px solid #E5E7EB;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+  .checkbox.checked{background:#10B981;border-color:#10B981;color:white}
+  .card-body{flex:1}
+  .card-title{font-size:14px;font-weight:700;color:#1A1A2E;margin-bottom:4px}
+  .card-title.done-text{text-decoration:line-through;color:#9CA3AF}
+  .card-desc{font-size:12px;color:#6B7280;line-height:1.6}
+  .card-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700}
+  .tag-mobile{background:#EEF0FF;color:#2B2FDE}
+  .tag-web{background:#F0FDF4;color:#10B981}
+  .tag-sql{background:#FEF3C7;color:#D97706}
+  .tag-critical{background:#FEF2F2;color:#EF4444}
+  .tag-done{background:#F0FDF4;color:#10B981}
+  .steps-list{background:white;border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(43,47,222,.06)}
+  .step{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #F9FAFB;position:relative}
+  .step:last-child{border-bottom:none}
+  .step-num{width:28px;height:28px;border-radius:14px;background:#EEF0FF;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#2B2FDE;flex-shrink:0}
+  .step-num.done{background:#ECFDF5;color:#10B981}
+  .step-content{flex:1}
+  .step-title{font-size:14px;font-weight:700;color:#1A1A2E;margin-bottom:3px}
+  .step-detail{font-size:12px;color:#6B7280;line-height:1.6}
+  .step-states{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .state{font-size:11px;padding:3px 10px;border-radius:20px;font-weight:600}
+  .state-active{background:#EEF0FF;color:#2B2FDE}
+  .state-pending{background:#FFFBEB;color:#F59E0B}
+  .state-success{background:#ECFDF5;color:#10B981}
+  .state-error{background:#FEF2F2;color:#EF4444}
+  .flow-section{background:white;border-radius:14px;padding:28px;box-shadow:0 2px 8px rgba(43,47,222,.06);margin-bottom:28px}
+  .flow-title{font-size:16px;font-weight:800;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+  .flow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .flow-box{padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+  .flow-arrow{font-size:16px;color:#9CA3AF}
+  .flow-condition{padding:6px 12px;border-radius:8px;border:2px dashed #E5E7EB;font-size:11px;color:#6B7280;white-space:nowrap}
+  .summary{background:white;border-radius:16px;padding:28px;margin-bottom:32px;box-shadow:0 2px 12px rgba(43,47,222,.08)}
+  .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px}
+  .summary-stat{text-align:center;padding:16px;background:#F9FAFB;border-radius:12px}
+  .summary-num{font-size:28px;font-weight:800;color:#2B2FDE}
+  .summary-label{font-size:11px;color:#6B7280;margin-top:4px}
+  .collapsed{display:none}
+  .note{background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:12px 16px;font-size:12px;color:#92400E;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <svg width="44" height="44" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="50" fill="white"/>
+      <g fill="none" stroke="#2B2FDE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 28 L32 68 L50 42 L68 68 L82 28"/>
+        <path d="M26 22 L30 26" stroke-width="4"/>
+        <path d="M70 22 L74 26" stroke-width="4"/>
+      </g>
+    </svg>
+    <span class="logo-text">wanilo.</span>
+  </div>
+  <h1>Workflow Complet & Checklist de Développement</h1>
+  <p>Document de suivi — Cahier des charges · Application mobile + Web Admin</p>
+</div>
+
+<div class="container">
+
+  <!-- Progress global -->
+  <div class="progress-bar">
+    <span class="progress-label">Progression globale</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <span class="progress-count" id="progressCount">0 / 0</span>
+  </div>
+
+  <!-- Summary stats -->
+  <div class="summary">
+    <div class="summary-grid">
+      <div class="summary-stat"><div class="summary-num" id="statTotal">0</div><div class="summary-label">Tâches total</div></div>
+      <div class="summary-stat"><div class="summary-num" style="color:#10B981" id="statDone">0</div><div class="summary-label">Terminées</div></div>
+      <div class="summary-stat"><div class="summary-num" style="color:#F59E0B" id="statPending">0</div><div class="summary-label">En cours</div></div>
+      <div class="summary-stat"><div class="summary-num" style="color:#EF4444" id="statCritical">0</div><div class="summary-label">Critiques restantes</div></div>
+    </div>
+  </div>
+
+  <!-- ======= SECTION 0 : WORKFLOW GLOBAL ======= -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('s0')">
+      <div class="section-icon" style="background:#EEF0FF">🗺️</div>
+      <div><div class="section-title">Workflow Utilisateur Complet</div><div class="section-sub">Le parcours exact de chaque type d'utilisateur, de A à Z</div></div>
+      <span class="toggle" id="toggle-s0">▼</span>
+    </div>
+    <div id="s0">
+
+      <!-- Passager -->
+      <div class="flow-section">
+        <div class="flow-title">👤 Parcours Passager</div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">1. Télécharge l'app</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">2. Onboarding (3 slides)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">3. Choisit rôle "Passager"</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">4. Inscription (email+mdp)</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#FFFBEB;color:#D97706">5. Compte créé → PENDING</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#FFFBEB;color:#D97706">6. Écran d'attente (realtime)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-condition">Admin valide le compte</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">7. Compte ACTIF (notif)</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">8. Compléter profil</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">9. Photo + CNI/CIP obligatoires</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">10. Accès app complète</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">11. Recherche trajet (départ+dest+date)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">12. Consulte profil conducteur</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">13. Peut écrire au conducteur</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">14. Réserve une place</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-condition">Conducteur approuve</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#FFFBEB;color:#D97706">15. DOIT PAYER avant départ</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">16. Paiement conservé (escrow)</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">17. Se rend au point de RDV (5-20 min)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">18. Confirme départ dans l'app</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">19. Trajet EN COURS</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">20. À l'arrivée : confirme fin</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-condition">Conducteur confirme aussi</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">21. Trajet TERMINÉ</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">22. Conducteur reçoit paiement</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">23. Évalue le conducteur (note + commentaire)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">24. Conducteur évalue le passager</div>
+        </div>
+      </div>
+
+      <!-- Conducteur -->
+      <div class="flow-section">
+        <div class="flow-title">🚗 Parcours Conducteur</div>
+        <div class="note">Le conducteur doit d'abord avoir un compte passager validé, puis faire une demande séparée.</div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">1. Compte passager actif requis</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">2. Profile → "Devenir conducteur"</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">3. Formulaire dossier conducteur</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">4. Upload CNI/CIP scan clair</div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">5. Selfie avec CNI à côté du visage</div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">6. Infos véhicule (type, plaque)</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#FFFBEB;color:#D97706">7. Dossier → EN ATTENTE</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-condition">Admin examine le dossier</div>
+        </div>
+        <div class="flow-row">
+          <span class="flow-arrow" style="margin-left:20px">✅</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">Approuvé → Rôle CONDUCTEUR actif</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">Peut publier des trajets</div>
+        </div>
+        <div class="flow-row">
+          <span class="flow-arrow" style="margin-left:20px">❌</span>
+          <div class="flow-box" style="background:#FEF2F2;color:#EF4444">Refusé → Motif affiché</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#FEF2F2;color:#EF4444">Peut re-soumettre un nouveau dossier</div>
+        </div>
+        <div class="flow-row">
+          <span class="flow-arrow" style="margin-left:20px">💬</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Message correction → Notif reçue</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Met à jour son dossier</div>
+        </div>
+        <div class="flow-row" style="margin-top:12px">
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">Conducteur validé : publie un trajet</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Définit départ (Google Places)</div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Destination + heure + places + prix</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Passager réserve</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#FFFBEB;color:#D97706">Conducteur APPROUVE ou REFUSE</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-condition">Passager paie si approuvé</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Au départ : confirme dans l'app</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">À l'arrivée : confirme fin</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">Reçoit paiement (- commission)</div>
+        </div>
+      </div>
+
+      <!-- Admin/Gérant -->
+      <div class="flow-section">
+        <div class="flow-title">👑 Parcours Admin / 🛡️ Gérant</div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Accès via app web admin (React)</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Login email/mot de passe</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-condition">Vérifie rôle admin/manager</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">Dashboard → Stats temps réel</div>
+        </div>
+        <div class="flow-row" style="margin-top:8px">
+          <div class="flow-box" style="background:#FFFBEB;color:#D97706">Comptes en attente → Examiner dossier</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">Activer</div>
+          <span class="flow-arrow">ou</span>
+          <div class="flow-box" style="background:#FEF2F2;color:#EF4444">Suspendre</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#FFFBEB;color:#D97706">Demandes conducteur en attente</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#ECFDF5;color:#10B981">Approuver</div>
+          <span class="flow-arrow">ou</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Demander correction</div>
+          <span class="flow-arrow">ou</span>
+          <div class="flow-box" style="background:#FEF2F2;color:#EF4444">Refuser</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Paramètres → Modifier commission %</div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Durée période d'essai</div>
+          <span class="flow-arrow">+</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Temps rencontre max (5-20min)</div>
+        </div>
+        <div class="flow-row">
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Admin uniquement → Gérer les gérants</div>
+          <span class="flow-arrow">→</span>
+          <div class="flow-box" style="background:#EEF0FF;color:#2B2FDE">Promouvoir passager → Gérant</div>
+          <span class="flow-arrow">ou</span>
+          <div class="flow-box" style="background:#FEF2F2;color:#EF4444">Révoquer gérant</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ======= SECTION 1 : SQL ======= -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('s1')">
+      <div class="section-icon" style="background:#FEF3C7">🗄️</div>
+      <div><div class="section-title">Base de données — SQL Migrations</div><div class="section-sub">Supabase (PostgreSQL) — Exécuter dans l'ordre</div></div>
+      <span class="section-count" id="count-s1">0/0</span>
+      <span class="toggle" id="toggle-s1">▼</span>
+    </div>
+    <div id="s1">
+      <div class="cards">
+        <div class="card" id="c-sql1">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql1')"></div>
+            <div class="card-body">
+              <div class="card-title">001_initial_schema.sql — Schéma initial</div>
+              <div class="card-desc">Crée toutes les tables : profiles, driver_applications, trips, bookings, payments, conversations, messages, reviews, notifications, app_settings</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="c-sql2">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql2')"></div>
+            <div class="card-body">
+              <div class="card-title">002_rls_policies.sql — Politiques de sécurité</div>
+              <div class="card-desc">Row Level Security initiale sur toutes les tables</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="c-sql3">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql3')"></div>
+            <div class="card-body">
+              <div class="card-title">003_storage_buckets.sql — Stockage fichiers</div>
+              <div class="card-desc">Crée les buckets : avatars, driver-documents, driver-selfies</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="c-sql4">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql4')"></div>
+            <div class="card-body">
+              <div class="card-title">004_wanilo_updates.sql — Colonnes + RLS v2</div>
+              <div class="card-desc">Ajoute account_status, id_document_url, vehicle_type, vehicle_plate, admin_message. Fix RLS. Active Realtime.</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="c-sql5">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql5')"></div>
+            <div class="card-body">
+              <div class="card-title">005_fix_rls_final.sql — Désactivation RLS complète</div>
+              <div class="card-desc">Désactive RLS sur profiles, driver_applications, notifications. Crée toutes les fonctions admin SECURITY DEFINER.</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="c-sql6">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql6')"></div>
+            <div class="card-body">
+              <div class="card-title">006_fix_profile_update.sql — RPC update_own_profile</div>
+              <div class="card-desc">Crée update_own_profile() et upsert_own_profile() en SECURITY DEFINER. Buckets en public. Résout l'erreur RLS update.</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="c-sql7">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql7')"></div>
+            <div class="card-body">
+              <div class="card-title">007_fix_admin_functions.sql — Fonctions admin UUID nullable</div>
+              <div class="card-desc">Corrige admin_approve_driver, admin_reject_driver, admin_message_driver avec p_admin_id DEFAULT NULL</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="c-sql8">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql8')"></div>
+            <div class="card-body">
+              <div class="card-title">008_messages_media.sql — Audio/Images dans le chat</div>
+              <div class="card-desc">Ajoute colonnes message_type et media_url sur messages. Crée le bucket chat-media.</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card" id="c-sql9">
+          <div class="card-header">
+            <div class="checkbox" onclick="toggleCard('c-sql9')"></div>
+            <div class="card-body">
+              <div class="card-title">009_final_settings.sql — Paramètres plateforme</div>
+              <div class="card-desc">Table app_settings (commission %, période essai, temps rencontre). Valeurs par défaut du cahier. Fonction update_app_settings().</div>
+              <div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SECTION 2 : APP MOBILE ======= -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('s2')">
+      <div class="section-icon" style="background:#EEF0FF">📱</div>
+      <div><div class="section-title">Application Mobile (React Native / Expo SDK 52)</div><div class="section-sub">Toutes les fonctionnalités côté utilisateur</div></div>
+      <span class="section-count" id="count-s2">0/0</span>
+      <span class="toggle" id="toggle-s2">▼</span>
+    </div>
+    <div id="s2">
+      <div class="cards">
+
+        <!-- AUTH -->
+        <div class="card" id="c-m1"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m1')"></div><div class="card-body"><div class="card-title">Onboarding (3 slides + choix rôle)</div><div class="card-desc">Slides de présentation. Boutons : Passager, Conducteur, Admin discret. Chaque bouton redirige vers register avec rôle en paramètre.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <div class="card" id="c-m2"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m2')"></div><div class="card-body"><div class="card-title">Inscription (register.tsx)</div><div class="card-desc">Champs : prénom, nom, email, téléphone (format 229XXXXXXXX), mot de passe. Validation zod. Crée profil avec account_status=pending_validation.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <div class="card" id="c-m3"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m3')"></div><div class="card-body"><div class="card-title">Écran Compte en attente (pending.tsx)</div><div class="card-desc">Spinner d'attente. Polling toutes les 10s + Realtime Supabase. Dès que admin active → redirige automatiquement vers accueil. Bouton déconnexion.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-m4"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m4')"></div><div class="card-body"><div class="card-title">Complétion profil obligatoire (complete-profile.tsx)</div><div class="card-desc">Photo réelle (caméra/galerie), CNI/CIP obligatoire, genre, date de naissance (DatePicker), lieu naissance, adresse, ville, activité. Toutes les infos du cahier.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-m5"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m5')"></div><div class="card-body"><div class="card-title">Période d'essai 14 jours (cahier)</div><div class="card-desc">Bannière dans home.tsx affichant les jours restants. Accès limité si essai expiré (pas de réservation, pas de paiement). Configurable par admin.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <!-- RECHERCHE -->
+        <div class="card" id="c-m6"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m6')"></div><div class="card-body"><div class="card-title">Recherche de trajets (search.tsx)</div><div class="card-desc">AddressInput avec Google Places autocomplete pour départ et destination. DatePicker pour la date. Sélecteur de places. Affiche tous les trajets disponibles dès l'ouverture.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-m7"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m7')"></div><div class="card-body"><div class="card-title">Détail trajet (trips/[id].tsx)</div><div class="card-desc">Infos complètes : conducteur (note, trajets), prix, places dispo, point de RDV, heure. Boutons : Écrire au conducteur (sans réservation) + Réserver. Sélecteur de places.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <!-- RÉSERVATION & PAIEMENT -->
+        <div class="card" id="c-m8"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m8')"></div><div class="card-body"><div class="card-title">Réservation & paiement escrow</div><div class="card-desc">Passager réserve → attend approbation conducteur → doit payer (Flooz/MTN/Celtis) → paiement conservé → libéré après confirmation des 2 parties à la fin.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-m9"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m9')"></div><div class="card-body"><div class="card-title">Confirmation départ & arrivée</div><div class="card-desc">Les DEUX parties (conducteur ET passager) doivent confirmer dans l'app que le trajet a démarré et s'est terminé. Sinon le paiement n'est pas libéré.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <!-- CONDUCTEUR -->
+        <div class="card" id="c-m10"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m10')"></div><div class="card-body"><div class="card-title">Demande conducteur (driver/apply.tsx)</div><div class="card-desc">Visible uniquement pour les passagers actifs. Upload CNI scan + selfie avec CNI. Infos véhicule (type, plaque). Soumission → statut pending.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <div class="card" id="c-m11"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m11')"></div><div class="card-body"><div class="card-title">Statut dossier conducteur (driver/status.tsx)</div><div class="card-desc">Affiche statut (pending/approved/rejected). Affiche message de l'admin si correction demandée. Bouton re-soumettre. Realtime : mise à jour instantanée.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <div class="card" id="c-m12"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m12')"></div><div class="card-body"><div class="card-title">Publication trajet (create-trip.tsx)</div><div class="card-desc">AddressInput Google Places pour départ/destination. DateTimePicker pour date+heure. Calcul automatique du prix suggéré selon la distance. Point de RDV exact.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <!-- MESSAGERIE -->
+        <div class="card" id="c-m13"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m13')"></div><div class="card-body"><div class="card-title">Messagerie temps réel (messages/[id].tsx)</div><div class="card-desc">Chat texte + envoi photos (caméra/galerie) + enregistrement audio (maintenir bouton micro). Lecteur audio intégré dans les bulles. Realtime Supabase. Lu/non-lu.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <!-- ÉVALUATION -->
+        <div class="card" id="c-m14"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m14')"></div><div class="card-body"><div class="card-title">Évaluation post-trajet (review/[bookingId].tsx)</div><div class="card-desc">Note sur 5 étoiles + commentaire. Disponible après confirmation de fin de trajet par les 2 parties. Met à jour la note moyenne du profil.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <!-- DATEPICKERS -->
+        <div class="card" id="c-m15"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m15')"></div><div class="card-body"><div class="card-title">DatePicker + DateTimePicker (composants)</div><div class="card-desc">DatePicker (jour/mois/année) pour : date naissance, date recherche. DateTimePicker (+ heure/minutes) pour : date départ trajet. Pas de saisie manuelle.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <!-- GOOGLE MAPS -->
+        <div class="card" id="c-m16"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m16')"></div><div class="card-body"><div class="card-title">Google Maps — AddressInput autocomplete</div><div class="card-desc">Places API pour autocomplétion. Geocoding pour convertir adresses en coordonnées GPS. Directions API pour distance/durée. Prix suggéré calculé selon km.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <!-- NOTIFICATIONS -->
+        <div class="card" id="c-m17"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m17')"></div><div class="card-body"><div class="card-title">Notifications in-app (notifications.tsx)</div><div class="card-desc">Liste des notifications : compte validé, dossier conducteur approuvé/refusé, message admin, nouveau message chat, réservation approuvée/refusée.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <!-- PROFIL -->
+        <div class="card" id="c-m18"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-m18')"></div><div class="card-body"><div class="card-title">Profil utilisateur + déconnexion</div><div class="card-desc">Avatar, note moyenne, nombre de trajets. Menu : réservations, transactions, avis, notifications. Déconnexion → redirige vers onboarding. "Devenir conducteur" conditionnel.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SECTION 3 : APP WEB ADMIN ======= -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('s3')">
+      <div class="section-icon" style="background:#F0FDF4">🖥️</div>
+      <div><div class="section-title">Application Web Admin (React + Vite)</div><div class="section-sub">Dashboard de monitoring et administration</div></div>
+      <span class="section-count" id="count-s3">0/0</span>
+      <span class="toggle" id="toggle-s3">▼</span>
+    </div>
+    <div id="s3">
+      <div class="cards">
+        <div class="card" id="c-w1"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-w1')"></div><div class="card-body"><div class="card-title">Login sécurisé (admin/manager uniquement)</div><div class="card-desc">Page de connexion avec vérification du rôle. Si rôle = passenger ou driver → accès refusé + déconnexion. Seuls admin et manager peuvent entrer.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-w2"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-w2')"></div><div class="card-body"><div class="card-title">Sidebar navigation (admin vs gérant)</div><div class="card-desc">Admin voit : Dashboard, Utilisateurs, Conducteurs, Trajets, Gérants, Paramètres. Gérant voit : Dashboard, Utilisateurs, Conducteurs, Trajets, Paramètres (sans Gérants).</div><div class="card-tags"><span class="tag tag-web">Web Admin</span></div></div></div></div>
+
+        <div class="card" id="c-w3"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-w3')"></div><div class="card-body"><div class="card-title">Dashboard Overview — Stats temps réel</div><div class="card-desc">Cards : total utilisateurs, actifs, en attente, conducteurs, trajets, réservations. Graphiques recharts : trajets par jour (7j). Liste utilisateurs récents.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span></div></div></div></div>
+
+        <div class="card" id="c-w4"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-w4')"></div><div class="card-body"><div class="card-title">Page Utilisateurs — Gestion complète</div><div class="card-desc">Tableau avec filtres (tous/en attente/actifs/suspendus). Recherche. Clic → panel latéral avec dossier complet + CNI/photo. Actions : Activer / Suspendre / Réactiver.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-w5"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-w5')"></div><div class="card-body"><div class="card-title">Page Conducteurs — Dossiers</div><div class="card-desc">Liste des demandes avec filtres. Clic → dossier complet (identité, véhicule, CNI, selfie). 3 actions : Approuver / Demander correction / Refuser avec motif. Realtime.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-w6"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-w6')"></div><div class="card-body"><div class="card-title">Page Trajets — Monitoring</div><div class="card-desc">Tableau de tous les trajets : conducteur, origine, destination, heure, places, prix, statut. Filtres par statut. Recherche. Pagination.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span></div></div></div></div>
+
+        <div class="card" id="c-w7"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-w7')"></div><div class="card-body"><div class="card-title">Page Paramètres — Commission dynamique</div><div class="card-desc">Commission % modifiable (avec simulateur). Durée période d'essai (défaut 14j cahier). Temps rencontre max (5-20min cahier). Sauvegarde en BDD. Disponible gérant ET admin.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-w8"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-w8')"></div><div class="card-body"><div class="card-title">Page Gérants — Admin uniquement</div><div class="card-desc">Liste des gérants et admins. Différence de permissions expliquée. Promouvoir un passager en gérant. Révoquer un gérant. Non accessible aux gérants.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span></div></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SECTION 4 : CONFIGURATION ======= -->
+  <div class="section">
+    <div class="section-header" onclick="toggleSection('s4')">
+      <div class="section-icon" style="background:#FFFBEB">⚙️</div>
+      <div><div class="section-title">Configuration & Déploiement</div><div class="section-sub">Variables d'environnement, Google Maps, Play Store</div></div>
+      <span class="section-count" id="count-s4">0/0</span>
+      <span class="toggle" id="toggle-s4">▼</span>
+    </div>
+    <div id="s4">
+      <div class="cards">
+        <div class="card" id="c-cfg1"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg1')"></div><div class="card-body"><div class="card-title">Créer projet Supabase + variables .env</div><div class="card-desc">EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_ANON_KEY dans .env mobile. VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY dans .env admin web.</div><div class="card-tags"><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-cfg2"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg2')"></div><div class="card-body"><div class="card-title">Clé API Google Maps</div><div class="card-desc">console.cloud.google.com → Activer : Maps SDK Android/iOS, Directions API, Geocoding API, Places API → Créer clé → EXPO_PUBLIC_GOOGLE_MAPS_API_KEY dans .env</div><div class="card-tags"><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-cfg3"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg3')"></div><div class="card-body"><div class="card-title">npm install sur le projet mobile</div><div class="card-desc">cd wanilo_sdk52 && npm install — Installe react-native-maps, expo-av et toutes les nouvelles dépendances ajoutées.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <div class="card" id="c-cfg4"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg4')"></div><div class="card-body"><div class="card-title">npm install sur le projet admin web</div><div class="card-desc">cd wanilo_admin && npm install — Installe React, Vite, Recharts, React Router, Supabase JS.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span></div></div></div></div>
+
+        <div class="card" id="c-cfg5"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg5')"></div><div class="card-body"><div class="card-title">Exécuter les 9 migrations SQL dans l'ordre</div><div class="card-desc">Supabase SQL Editor → Exécuter 001 → 002 → 003 → 004 → 005 → 006 → 007 → 008 → 009. Ne pas sauter d'étape.</div><div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-cfg6"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg6')"></div><div class="card-body"><div class="card-title">Créer compte admin dans Supabase</div><div class="card-desc">Créer un utilisateur via Supabase Auth, puis dans SQL Editor : UPDATE profiles SET role='admin', account_status='active' WHERE email='ton@email.com';</div><div class="card-tags"><span class="tag tag-sql">SQL</span><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-cfg7"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg7')"></div><div class="card-body"><div class="card-title">Test complet du workflow</div><div class="card-desc">Créer un compte → attendre validation → valider depuis admin web → compléter profil → chercher trajet → réserver → payer → confirmer départ/arrivée → évaluer.</div><div class="card-tags"><span class="tag tag-critical">CRITIQUE</span></div></div></div></div>
+
+        <div class="card" id="c-cfg8"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg8')"></div><div class="card-body"><div class="card-title">Build APK Android (eas build)</div><div class="card-desc">npx eas build --platform android --profile preview. Compte Expo EAS requis. Fichier .apk pour tests sur appareils réels.</div><div class="card-tags"><span class="tag tag-mobile">Mobile</span></div></div></div></div>
+
+        <div class="card" id="c-cfg9"><div class="card-header"><div class="checkbox" onclick="toggleCard('c-cfg9')"></div><div class="card-body"><div class="card-title">Déploiement app web admin</div><div class="card-desc">cd wanilo_admin && npm run build → Dossier dist/ → Déployer sur Vercel/Netlify ou serveur VPS. Accessible depuis n'importe quel navigateur.</div><div class="card-tags"><span class="tag tag-web">Web Admin</span></div></div></div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// === ÉTAT PERSISTANT ===
+const STORAGE_KEY = 'wanilo_checklist_v3';
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+function toggleCard(id) {
+  state[id] = !state[id];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderCard(id);
+  updateProgress();
+}
+
+function renderCard(id) {
+  const card = document.getElementById(id);
+  if (!card) return;
+  const cb = card.querySelector('.checkbox');
+  const title = card.querySelector('.card-title');
+  const done = !!state[id];
+  cb.classList.toggle('checked', done);
+  cb.innerHTML = done ? '✓' : '';
+  title.classList.toggle('done-text', done);
+  card.classList.toggle('done', done);
+  card.classList.toggle('pending', !done);
+}
+
+function toggleSection(id) {
+  const el = document.getElementById(id);
+  const tg = document.getElementById('toggle-'+id);
+  el.classList.toggle('collapsed');
+  tg.textContent = el.classList.contains('collapsed') ? '▶' : '▼';
+}
+
+function updateProgress() {
+  const allCards = document.querySelectorAll('.card[id]');
+  const total = allCards.length;
+  const done = [...allCards].filter(c => state[c.id]).length;
+  const criticals = [...allCards].filter(c => !state[c.id] && c.classList.contains('critical')).length;
+
+  document.getElementById('progressFill').style.width = total ? `${(done/total)*100}%` : '0%';
+  document.getElementById('progressCount').textContent = `${done} / ${total} tâches`;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statDone').textContent = done;
+  document.getElementById('statPending').textContent = total - done;
+  document.getElementById('statCritical').textContent = criticals;
+
+  // Counts par section
+  ['s1','s2','s3','s4'].forEach(sid => {
+    const cards = document.querySelectorAll(`#${sid} .card[id]`);
+    const d = [...cards].filter(c => state[c.id]).length;
+    const el = document.getElementById(`count-${sid}`);
+    if (el) el.textContent = `${d}/${cards.length}`;
+  });
+}
+
+// Init
+document.querySelectorAll('.card[id]').forEach(c => {
+  c.classList.add('pending');
+  renderCard(c.id);
+});
+updateProgress();
+</script>
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Wanilo — Guide complet & Checklist</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F0F2FF;color:#1A1A2E;font-size:14px}
+a{color:#2B2FDE}
+
+/* HEADER */
+.hero{background:linear-gradient(135deg,#1A1E9E 0%,#2B2FDE 100%);padding:48px 24px 40px;text-align:center;color:#fff}
+.hero-logo{display:inline-flex;align-items:center;gap:14px;margin-bottom:20px}
+.hero-logo-text{font-size:32px;font-weight:800;letter-spacing:-1px}
+.hero h1{font-size:26px;font-weight:800;margin-bottom:8px}
+.hero p{opacity:.75;font-size:15px}
+
+/* NAV */
+.nav{background:#fff;border-bottom:1px solid #E5E7EB;position:sticky;top:0;z-index:100;display:flex;gap:0;overflow-x:auto}
+.nav-btn{padding:14px 20px;border:none;background:none;cursor:pointer;font-size:13px;font-weight:600;color:#6B7280;white-space:nowrap;border-bottom:3px solid transparent;transition:all .2s}
+.nav-btn.active{color:#2B2FDE;border-bottom-color:#2B2FDE}
+
+/* PROGRESS */
+.progress-bar{background:#fff;padding:16px 24px;display:flex;align-items:center;gap:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.progress-track{flex:1;height:8px;background:#F3F4F6;border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#2B2FDE,#10B981);border-radius:4px;transition:width .4s}
+.progress-label{font-size:13px;color:#6B7280;white-space:nowrap}
+.progress-count{font-size:14px;font-weight:800;color:#2B2FDE;white-space:nowrap}
+
+/* CONTAINER */
+.page{display:none;padding:24px;max-width:1100px;margin:0 auto}
+.page.active{display:block}
+
+/* CARDS GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:24px}
+
+/* TASK CARD */
+.task{background:#fff;border-radius:14px;padding:18px;border-left:4px solid #E5E7EB;transition:border-color .2s,box-shadow .2s;cursor:default}
+.task.done{border-left-color:#10B981;background:#FAFFFE}
+.task.critical{border-left-color:#EF4444}
+.task-row{display:flex;gap:12px;align-items:flex-start}
+.cb{width:22px;height:22px;border-radius:6px;border:2px solid #D1D5DB;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;transition:all .15s;margin-top:1px;user-select:none}
+.cb.checked{background:#10B981;border-color:#10B981;color:#fff}
+.task-body{flex:1}
+.task-title{font-size:14px;font-weight:700;color:#1A1A2E;margin-bottom:4px;line-height:1.4}
+.task-title.done-text{text-decoration:line-through;color:#9CA3AF}
+.task-desc{font-size:12px;color:#6B7280;line-height:1.6}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700}
+.t-sql{background:#FEF3C7;color:#D97706}
+.t-mobile{background:#EEF0FF;color:#2B2FDE}
+.t-config{background:#F0FDF4;color:#059669}
+.t-critical{background:#FEF2F2;color:#DC2626}
+
+/* FLOW DIAGRAMS */
+.flow-block{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px;box-shadow:0 1px 6px rgba(43,47,222,.06)}
+.flow-title{font-size:16px;font-weight:800;color:#1A1A2E;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.flow-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:6px 0}
+.fb{padding:7px 13px;border-radius:10px;font-size:12px;font-weight:700;white-space:nowrap}
+.fb-blue{background:#EEF0FF;color:#2B2FDE}
+.fb-green{background:#ECFDF5;color:#059669}
+.fb-orange{background:#FFFBEB;color:#D97706}
+.fb-red{background:#FEF2F2;color:#DC2626}
+.fa{font-size:14px;color:#9CA3AF}
+.fcond{padding:5px 11px;border-radius:8px;border:2px dashed #D1D5DB;font-size:11px;color:#6B7280;white-space:nowrap}
+
+/* SETUP STEPS */
+.setup-steps{background:#fff;border-radius:14px;padding:24px;margin-bottom:20px}
+.step{display:flex;gap:16px;padding:14px 0;border-bottom:1px solid #F9FAFB}
+.step:last-child{border-bottom:none}
+.step-num{width:32px;height:32px;border-radius:16px;background:#EEF0FF;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#2B2FDE;flex-shrink:0}
+.step-num.done{background:#ECFDF5;color:#059669}
+.step-content{flex:1}
+.step-title{font-size:14px;font-weight:700;color:#1A1A2E;margin-bottom:4px}
+.step-desc{font-size:12px;color:#6B7280;line-height:1.6}
+.code{background:#1E293B;color:#E2E8F0;padding:12px 16px;border-radius:10px;font-family:'Courier New',monospace;font-size:12px;margin:8px 0;overflow-x:auto;line-height:1.6}
+.code .cmt{color:#64748B}
+.code .kw{color:#7DD3FC}
+.code .str{color:#86EFAC}
+.note{background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:10px 14px;font-size:12px;color:#92400E;margin:8px 0}
+.note-blue{background:#EEF0FF;border-color:#C7D2FE;color:#3730A3}
+.note-green{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+
+/* SECTION TITLES */
+.section-title{font-size:20px;font-weight:800;color:#1A1A2E;margin-bottom:4px}
+.section-sub{font-size:13px;color:#6B7280;margin-bottom:20px}
+
+/* SUMMARY STATS */
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.stat-num{font-size:28px;font-weight:800}
+.stat-label{font-size:11px;color:#6B7280;margin-top:3px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-logo">
+    <svg width="48" height="48" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="50" fill="white"/>
+      <g fill="none" stroke="#2B2FDE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 28 L32 68 L50 42 L68 68 L82 28"/>
+        <path d="M26 22 L30 26" stroke-width="4"/>
+        <path d="M70 22 L74 26" stroke-width="4"/>
+      </g>
+    </svg>
+    <span class="hero-logo-text">wanilo.</span>
+  </div>
+  <h1>Guide complet de développement</h1>
+  <p>Workflow · Configuration · SQL · Checklist — Supabase + Google Maps + Expo SDK 52</p>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showPage('setup')">⚙️ Configuration</button>
+  <button class="nav-btn" onclick="showPage('sql')">🗄️ SQL Migrations</button>
+  <button class="nav-btn" onclick="showPage('workflow')">🗺️ Workflow</button>
+  <button class="nav-btn" onclick="showPage('checklist')">✅ Checklist</button>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar">
+  <span class="progress-label">Progression</span>
+  <div class="progress-track"><div class="progress-fill" id="pFill" style="width:0"></div></div>
+  <span class="progress-count" id="pCount">0 / 0</span>
+</div>
+
+<!-- ===================== PAGE SETUP ===================== -->
+<div class="page active" id="page-setup">
+  <div style="padding-top:8px">
+    <p class="section-title">Configuration pas à pas</p>
+    <p class="section-sub">Suivez ces étapes dans l'ordre pour mettre en place le projet</p>
+
+    <div class="setup-steps">
+
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Créer un projet Supabase</div>
+          <div class="step-desc">Aller sur <a href="https://app.supabase.com" target="_blank">app.supabase.com</a> → New Project → choisir région "West EU" (la plus proche du Bénin).<br>Une fois créé, aller dans <strong>Settings → API</strong> pour récupérer l'URL et la clé anonyme.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Configurer les variables d'environnement</div>
+          <div class="step-desc">Copier le fichier <code>.env.example</code> en <code>.env</code> à la racine du projet mobile et remplir :</div>
+          <div class="code"><span class="cmt"># .env (à la racine de wanilo_sdk52/)</span>
+<span class="kw">EXPO_PUBLIC_SUPABASE_URL</span>=<span class="str">https://xxxxxxxx.supabase.co</span>
+<span class="kw">EXPO_PUBLIC_SUPABASE_ANON_KEY</span>=<span class="str">eyJhbGci...</span>
+<span class="kw">EXPO_PUBLIC_GOOGLE_MAPS_API_KEY</span>=<span class="str">AIzaSy...</span></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Obtenir une clé Google Maps API</div>
+          <div class="step-desc">
+            1. Aller sur <a href="https://console.cloud.google.com" target="_blank">console.cloud.google.com</a><br>
+            2. Créer un projet "Wanilo"<br>
+            3. Activer ces 5 APIs (menu "APIs et services" → "Bibliothèque") :<br>
+            &nbsp;&nbsp;• <strong>Maps SDK for Android</strong><br>
+            &nbsp;&nbsp;• <strong>Maps SDK for iOS</strong><br>
+            &nbsp;&nbsp;• <strong>Places API</strong> (autocomplétion adresses)<br>
+            &nbsp;&nbsp;• <strong>Directions API</strong> (calcul distance/durée)<br>
+            &nbsp;&nbsp;• <strong>Geocoding API</strong> (adresse → GPS)<br>
+            4. Identifiants → Créer des identifiants → Clé API<br>
+            5. Mettre la clé dans <code>.env</code> ET dans <code>app.json</code>
+          </div>
+          <div class="note">⚠️ <strong>Important</strong> : La clé doit être mise à 2 endroits. Dans <code>.env</code> pour l'autocomplétion (fetch HTTP), et dans <code>app.json</code> pour les cartes natives (react-native-maps).</div>
+          <div class="code"><span class="cmt">// Dans app.json, remplacer REMPLACER_PAR_VOTRE_CLE_GOOGLE_MAPS par votre vraie clé :</span>
+<span class="str">"android"</span>: {
+  <span class="str">"config"</span>: {
+    <span class="str">"googleMaps"</span>: { <span class="str">"apiKey"</span>: <span class="str">"AIzaSy_VOTRE_VRAIE_CLE"</span> }
+  }
+},
+<span class="str">"ios"</span>: {
+  <span class="str">"config"</span>: {
+    <span class="str">"googleMapsApiKey"</span>: <span class="str">"AIzaSy_VOTRE_VRAIE_CLE"</span>
+  }
+}</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Exécuter les migrations SQL dans Supabase</div>
+          <div class="step-desc">Aller dans Supabase → <strong>SQL Editor</strong> → New query. Copier-coller chaque fichier du dossier <code>supabase/migrations/</code> dans l'ordre et exécuter.</div>
+          <div class="note-blue">📌 Ordre obligatoire : 001 → 002 → 003 → 004 → 005 → 006 → 007 → 008 → 009</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">Créer le compte administrateur</div>
+          <div class="step-desc">Créer d'abord un compte via l'app mobile (inscription normale), puis dans Supabase SQL Editor :</div>
+          <div class="code"><span class="kw">UPDATE</span> profiles 
+  <span class="kw">SET</span> role = <span class="str">'admin'</span>, account_status = <span class="str">'active'</span>
+  <span class="kw">WHERE</span> email = <span class="str">'votre@email.com'</span>;</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">6</div>
+        <div class="step-content">
+          <div class="step-title">Installer les dépendances et lancer l'app</div>
+          <div class="code"><span class="cmt"># Dans le dossier wanilo_sdk52/</span>
+<span class="kw">npm install</span>
+
+<span class="cmt"># Lancer sur Android</span>
+<span class="kw">npx expo start --android</span>
+
+<span class="cmt"># Ou scanner le QR avec Expo Go (iOS/Android)</span>
+<span class="kw">npx expo start</span></div>
+          <div class="note">⚠️ <strong>react-native-maps</strong> nécessite un build natif (pas Expo Go) pour fonctionner avec Google Maps. Pour les tests basiques avec Expo Go, les cartes s'afficheront mais sans Google Maps. Pour la prod, utiliser <code>eas build</code>.</div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num">7</div>
+        <div class="step-content">
+          <div class="step-title">Build APK pour test sur vrais appareils</div>
+          <div class="code"><span class="cmt"># Installer EAS CLI</span>
+<span class="kw">npm install -g eas-cli</span>
+
+<span class="cmt"># Se connecter à Expo</span>
+<span class="kw">eas login</span>
+
+<span class="cmt"># Build APK Android (pour tests)</span>
+<span class="kw">eas build --platform android --profile preview</span>
+
+<span class="cmt"># Build pour Play Store</span>
+<span class="kw">eas build --platform android --profile production</span></div>
+          <div class="note-green">✅ Le fichier <code>eas.json</code> doit être créé. EAS gère automatiquement la clé Google Maps depuis app.json.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAGE SQL ===================== -->
+<div class="page" id="page-sql">
+  <p class="section-title">Migrations SQL — Ordre d'exécution</p>
+  <p class="section-sub">Exécuter dans Supabase SQL Editor, dans cet ordre exact</p>
+
+  <div class="note" style="margin-bottom:20px">⚠️ Si une migration a déjà été exécutée, ne pas la ré-exécuter. Commencer seulement par les nouvelles.</div>
+
+  <div class="setup-steps">
+    <div class="step">
+      <div class="step-num">001</div>
+      <div class="step-content">
+        <div class="step-title">001_initial_schema.sql — Schéma complet</div>
+        <div class="step-desc">Crée toutes les tables : <code>profiles</code>, <code>driver_applications</code>, <code>trips</code>, <code>bookings</code>, <code>payments</code>, <code>conversations</code>, <code>conversation_participants</code>, <code>messages</code>, <code>reviews</code>, <code>notifications</code>, <code>app_settings</code>. Extensions uuid-ossp et postgis.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">002</div>
+      <div class="step-content">
+        <div class="step-title">002_rls_policies.sql — Row Level Security</div>
+        <div class="step-desc">Active RLS sur toutes les tables et crée les policies initiales. Chaque utilisateur ne voit que ses données.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">003</div>
+      <div class="step-content">
+        <div class="step-title">003_storage_buckets.sql — Buckets fichiers</div>
+        <div class="step-desc">Crée les buckets Supabase Storage : <code>avatars</code> (public), <code>driver-documents</code>, <code>driver-selfies</code> et leurs policies.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">004</div>
+      <div class="step-content">
+        <div class="step-title">004_wanilo_updates.sql — Colonnes v2 + Realtime</div>
+        <div class="step-desc">Ajoute <code>account_status</code>, <code>id_document_url</code> sur profiles. Ajoute <code>vehicle_type</code>, <code>vehicle_plate</code>, <code>admin_message</code> sur driver_applications. Active Realtime sur les tables clés.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">005</div>
+      <div class="step-content">
+        <div class="step-title">005_fix_rls_final.sql — Fix RLS complet</div>
+        <div class="step-desc">Désactive RLS sur profiles, driver_applications et notifications (sécurité gérée par SECURITY DEFINER). Crée les fonctions admin : <code>admin_approve_driver</code>, <code>admin_reject_driver</code>, <code>admin_message_driver</code>, <code>admin_activate_account</code>, <code>admin_suspend_account</code>.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">006</div>
+      <div class="step-content">
+        <div class="step-title">006_fix_profile_update.sql — RPC update_own_profile</div>
+        <div class="step-desc">Crée <code>update_own_profile()</code> et <code>upsert_own_profile()</code> en SECURITY DEFINER. Résout définitivement l'erreur "new row violates row-level security policy". Buckets en mode public.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">007</div>
+      <div class="step-content">
+        <div class="step-title">007_fix_admin_functions.sql — UUID nullable</div>
+        <div class="step-desc">Corrige les fonctions admin pour accepter <code>p_admin_id UUID DEFAULT NULL</code>. Résout l'erreur "Échec" lors de l'approbation/refus des dossiers conducteurs.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">008</div>
+      <div class="step-content">
+        <div class="step-title">008_messages_media.sql — Audio & Images chat</div>
+        <div class="step-desc">Ajoute colonnes <code>message_type</code> (text/image/audio) et <code>media_url</code> sur la table messages. Crée le bucket <code>chat-media</code> pour les fichiers partagés dans le chat.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">009</div>
+      <div class="step-content">
+        <div class="step-title">009_final_settings.sql — Paramètres plateforme</div>
+        <div class="step-desc">Crée la table <code>app_settings</code> avec les valeurs du cahier des charges : commission 10%, période d'essai 14 jours, temps de rencontre max 20 min. Fonction <code>update_app_settings()</code> pour l'admin web.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-blue" style="padding:14px 18px;border-radius:10px;border:1px solid #C7D2FE;background:#EEF0FF;margin-top:8px">
+    <strong>💡 Après exécution des migrations</strong>, activer le Realtime dans Supabase :<br>
+    <strong>Database → Replication → Tables</strong> → activer pour : <code>profiles</code>, <code>driver_applications</code>, <code>notifications</code>, <code>messages</code>
+  </div>
+</div>
+
+<!-- ===================== PAGE WORKFLOW ===================== -->
+<div class="page" id="page-workflow">
+  <p class="section-title">Workflow utilisateur complet</p>
+  <p class="section-sub">Le parcours exact de chaque type d'utilisateur</p>
+
+  <!-- PASSAGER -->
+  <div class="flow-block">
+    <div class="flow-title">👤 Parcours Passager — de l'inscription à la fin du trajet</div>
+
+    <div class="flow-row">
+      <div class="fb fb-blue">1. Télécharge l'app</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">2. Onboarding (3 slides)</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">3. Choisit "Passager"</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">4. S'inscrit (nom, email, tel, mdp)</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-orange">5. Compte PENDING</div>
+      <span class="fa">→</span>
+      <div class="fb fb-orange">6. Écran d'attente (Realtime)</div>
+      <span class="fa">→</span>
+      <div class="fcond">Admin valide le compte</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">7. Compte ACTIF (notif push)</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">8. Complète son profil</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">9. Photo réelle + CNI/CIP obligatoires</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">10. Infos personnelles (genre, dob, adresse…)</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">11. Recherche un trajet (départ + destination + date)</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">12. Voit la liste des trajets</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">13. Consulte le profil du conducteur</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">14. Peut écrire au conducteur AVANT réservation</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">15. Chat texte + photos + audio</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">16. Réserve une ou plusieurs places</div>
+      <span class="fa">→</span>
+      <div class="fcond">Conducteur APPROUVE</div>
+      <span class="fa">→</span>
+      <div class="fb fb-orange">17. DOIT PAYER avant le départ</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-green">18. Paiement conservé par Wanilo (escrow)</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">19. Se rend au point de RDV (max 5-20 min)</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">20. Confirme le départ dans l'app</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">21. Trajet EN COURS</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">22. Arrive à destination</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">23. Confirme l'arrivée dans l'app</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">24. Trajet TERMINÉ</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-green">25. Conducteur reçoit le paiement (- commission %)</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">26. Évalue le conducteur (note + commentaire)</div>
+    </div>
+  </div>
+
+  <!-- CONDUCTEUR -->
+  <div class="flow-block">
+    <div class="flow-title">🚗 Parcours Conducteur — demande + publication de trajets</div>
+    <div class="note" style="margin-bottom:12px">Le conducteur doit d'abord avoir un compte passager actif et validé.</div>
+
+    <div class="flow-row">
+      <div class="fb fb-green">Compte passager actif</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">Profil → "Devenir conducteur"</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">Formulaire dossier conducteur</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">Upload CNI/CIP scan clair</div>
+      <span class="fa">+</span>
+      <div class="fb fb-blue">Selfie avec CNI à côté du visage</div>
+      <span class="fa">+</span>
+      <div class="fb fb-blue">Infos véhicule (type, plaque)</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-orange">Dossier EN ATTENTE</div>
+      <span class="fa">→</span>
+      <div class="fcond">Admin examine</div>
+    </div>
+    <div class="flow-row" style="padding-left:20px">
+      <span class="fa">✅</span>
+      <div class="fb fb-green">Approuvé → Rôle CONDUCTEUR actif → Notif</div>
+    </div>
+    <div class="flow-row" style="padding-left:20px">
+      <span class="fa">❌</span>
+      <div class="fb fb-red">Refusé → Motif visible → Peut re-soumettre</div>
+    </div>
+    <div class="flow-row" style="padding-left:20px">
+      <span class="fa">💬</span>
+      <div class="fb fb-blue">Message correction → Notif → Met à jour le dossier</div>
+    </div>
+    <div class="flow-row" style="margin-top:12px">
+      <div class="fb fb-green">Conducteur validé</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">Publie un trajet (Google Places autocomplete)</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">Départ + Destination + Heure + Places + Prix</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">Prix suggéré auto (distance × tarif km)</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">Passager réserve</div>
+      <span class="fa">→</span>
+      <div class="fb fb-orange">Conducteur APPROUVE ou REFUSE</div>
+    </div>
+    <div class="flow-row">
+      <div class="fcond">Passager paie si approuvé</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">Au départ : confirme dans l'app</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">À l'arrivée : confirme fin</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">Reçoit le paiement</div>
+    </div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="flow-block">
+    <div class="flow-title">👑 Parcours Admin / 🛡️ Gérant</div>
+
+    <div class="flow-row">
+      <div class="fb fb-blue">App mobile → Admin login (code secret)</div>
+      <span class="fa">ou</span>
+      <div class="fb fb-blue">App web admin (email + mdp)</div>
+      <span class="fa">→</span>
+      <div class="fcond">Vérifie role = admin ou manager</div>
+    </div>
+    <div class="flow-row" style="margin-top:8px">
+      <div class="fb fb-green">Dashboard → Stats temps réel (Realtime Supabase)</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-orange">Comptes en attente → Voir dossier complet + CNI</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">Activer</div>
+      <span class="fa">ou</span>
+      <div class="fb fb-red">Suspendre</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-orange">Dossiers conducteur en attente</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">Approuver</div>
+      <span class="fa">ou</span>
+      <div class="fb fb-blue">Demander correction</div>
+      <span class="fa">ou</span>
+      <div class="fb fb-red">Refuser + motif</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">Paramètres → Commission % dynamique</div>
+      <span class="fa">+</span>
+      <div class="fb fb-blue">Durée période essai (14j défaut cahier)</div>
+      <span class="fa">+</span>
+      <div class="fb fb-blue">Temps rencontre (5-20 min cahier)</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-blue">Admin uniquement → Gérer les gérants</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">Promouvoir passager → Gérant</div>
+      <span class="fa">ou</span>
+      <div class="fb fb-red">Révoquer gérant</div>
+    </div>
+  </div>
+
+  <!-- PAIEMENT ESCROW -->
+  <div class="flow-block">
+    <div class="flow-title">💳 Cycle de paiement (Escrow — conforme au cahier)</div>
+    <div class="flow-row">
+      <div class="fb fb-blue">Réservation approuvée</div>
+      <span class="fa">→</span>
+      <div class="fb fb-orange">Passager paie (Flooz / MTN MoMo / Celtis Money)</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">Fonds conservés par Wanilo</div>
+    </div>
+    <div class="flow-row">
+      <div class="fcond">Trajet terminé + confirmé par les 2 parties</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">Conducteur reçoit : prix - commission%</div>
+      <span class="fa">→</span>
+      <div class="fb fb-green">Wanilo garde : commission%</div>
+    </div>
+    <div class="flow-row">
+      <div class="fb fb-red">Si annulation avant départ</div>
+      <span class="fa">→</span>
+      <div class="fb fb-blue">Remboursement automatique du passager</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAGE CHECKLIST ===================== -->
+<div class="page" id="page-checklist">
+  <p class="section-title">Checklist de développement</p>
+  <p class="section-sub">Cochez au fur et à mesure — état sauvegardé dans votre navigateur</p>
+
+  <div class="stats-row">
+    <div class="stat"><div class="stat-num" id="s-total" style="color:#2B2FDE">0</div><div class="stat-label">Total</div></div>
+    <div class="stat"><div class="stat-num" id="s-done" style="color:#10B981">0</div><div class="stat-label">Faits</div></div>
+    <div class="stat"><div class="stat-num" id="s-left" style="color:#F59E0B">0</div><div class="stat-label">Restants</div></div>
+    <div class="stat"><div class="stat-num" id="s-crit" style="color:#EF4444">0</div><div class="stat-label">Critiques restants</div></div>
+  </div>
+
+  <h3 style="font-size:15px;font-weight:700;margin-bottom:12px;color:#374151">🗄️ Base de données (SQL)</h3>
+  <div class="grid">
+    <div class="task critical" id="t-sql1"><div class="task-row"><div class="cb" onclick="tick('t-sql1')"></div><div class="task-body"><div class="task-title">Exécuter 001_initial_schema.sql</div><div class="task-desc">Schéma complet : toutes les tables, index, contraintes</div><div class="tags"><span class="tag t-sql">SQL</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task critical" id="t-sql2"><div class="task-row"><div class="cb" onclick="tick('t-sql2')"></div><div class="task-body"><div class="task-title">Exécuter 002_rls_policies.sql</div><div class="task-desc">Policies Row Level Security initiales</div><div class="tags"><span class="tag t-sql">SQL</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task" id="t-sql3"><div class="task-row"><div class="cb" onclick="tick('t-sql3')"></div><div class="task-body"><div class="task-title">Exécuter 003_storage_buckets.sql</div><div class="task-desc">Buckets avatars, driver-documents, driver-selfies</div><div class="tags"><span class="tag t-sql">SQL</span></div></div></div></div>
+    <div class="task critical" id="t-sql4"><div class="task-row"><div class="cb" onclick="tick('t-sql4')"></div><div class="task-body"><div class="task-title">Exécuter 004_wanilo_updates.sql</div><div class="task-desc">Colonnes account_status, vehicle_type, admin_message + Realtime</div><div class="tags"><span class="tag t-sql">SQL</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task critical" id="t-sql5"><div class="task-row"><div class="cb" onclick="tick('t-sql5')"></div><div class="task-body"><div class="task-title">Exécuter 005_fix_rls_final.sql</div><div class="task-desc">Désactivation RLS + toutes fonctions admin SECURITY DEFINER</div><div class="tags"><span class="tag t-sql">SQL</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task critical" id="t-sql6"><div class="task-row"><div class="cb" onclick="tick('t-sql6')"></div><div class="task-body"><div class="task-title">Exécuter 006_fix_profile_update.sql</div><div class="task-desc">RPC update_own_profile — résout l'erreur RLS sur les updates</div><div class="tags"><span class="tag t-sql">SQL</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task critical" id="t-sql7"><div class="task-row"><div class="cb" onclick="tick('t-sql7')"></div><div class="task-body"><div class="task-title">Exécuter 007_fix_admin_functions.sql</div><div class="task-desc">Fonctions admin avec p_admin_id DEFAULT NULL — résout "Échec" approbation</div><div class="tags"><span class="tag t-sql">SQL</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task" id="t-sql8"><div class="task-row"><div class="cb" onclick="tick('t-sql8')"></div><div class="task-body"><div class="task-title">Exécuter 008_messages_media.sql</div><div class="task-desc">Colonnes message_type + media_url + bucket chat-media</div><div class="tags"><span class="tag t-sql">SQL</span></div></div></div></div>
+    <div class="task" id="t-sql9"><div class="task-row"><div class="cb" onclick="tick('t-sql9')"></div><div class="task-body"><div class="task-title">Exécuter 009_final_settings.sql</div><div class="task-desc">Table app_settings : commission 10%, essai 14j, rencontre 20min</div><div class="tags"><span class="tag t-sql">SQL</span></div></div></div></div>
+  </div>
+
+  <h3 style="font-size:15px;font-weight:700;margin:20px 0 12px;color:#374151">⚙️ Configuration</h3>
+  <div class="grid">
+    <div class="task critical" id="t-cfg1"><div class="task-row"><div class="cb" onclick="tick('t-cfg1')"></div><div class="task-body"><div class="task-title">Créer projet Supabase + récupérer les clés</div><div class="task-desc">app.supabase.com → Settings → API → URL + anon key</div><div class="tags"><span class="tag t-config">Config</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task critical" id="t-cfg2"><div class="task-row"><div class="cb" onclick="tick('t-cfg2')"></div><div class="task-body"><div class="task-title">Créer fichier .env avec les clés Supabase</div><div class="task-desc">Copier .env.example → .env et remplir EXPO_PUBLIC_SUPABASE_URL et ANON_KEY</div><div class="tags"><span class="tag t-config">Config</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task critical" id="t-cfg3"><div class="task-row"><div class="cb" onclick="tick('t-cfg3')"></div><div class="task-body"><div class="task-title">Créer clé Google Maps API</div><div class="task-desc">console.cloud.google.com → Activer Maps SDK, Places, Directions, Geocoding</div><div class="tags"><span class="tag t-config">Config</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task critical" id="t-cfg4"><div class="task-row"><div class="cb" onclick="tick('t-cfg4')"></div><div class="task-body"><div class="task-title">Mettre la clé Maps dans .env ET app.json</div><div class="task-desc">Dans .env : EXPO_PUBLIC_GOOGLE_MAPS_API_KEY. Dans app.json : android.config.googleMaps.apiKey</div><div class="tags"><span class="tag t-config">Config</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task" id="t-cfg5"><div class="task-row"><div class="cb" onclick="tick('t-cfg5')"></div><div class="task-body"><div class="task-title">npm install dans wanilo_sdk52/</div><div class="task-desc">Installe expo-av, react-native-maps et toutes les dépendances</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task critical" id="t-cfg6"><div class="task-row"><div class="cb" onclick="tick('t-cfg6')"></div><div class="task-body"><div class="task-title">Créer le compte admin dans Supabase</div><div class="task-desc">SQL : UPDATE profiles SET role='admin', account_status='active' WHERE email='...';</div><div class="tags"><span class="tag t-sql">SQL</span><span class="tag t-critical">Critique</span></div></div></div></div>
+    <div class="task" id="t-cfg7"><div class="task-row"><div class="cb" onclick="tick('t-cfg7')"></div><div class="task-body"><div class="task-title">Activer Realtime dans Supabase Dashboard</div><div class="task-desc">Database → Replication → activer profiles, driver_applications, notifications, messages</div><div class="tags"><span class="tag t-config">Config</span></div></div></div></div>
+  </div>
+
+  <h3 style="font-size:15px;font-weight:700;margin:20px 0 12px;color:#374151">📱 Fonctionnalités App Mobile</h3>
+  <div class="grid">
+    <div class="task" id="t-m1"><div class="task-row"><div class="cb" onclick="tick('t-m1')"></div><div class="task-body"><div class="task-title">Onboarding → Inscription → Compte en attente</div><div class="task-desc">Compte créé avec account_status='pending_validation'. Écran d'attente avec Realtime.</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m2"><div class="task-row"><div class="cb" onclick="tick('t-m2')"></div><div class="task-body"><div class="task-title">Validation admin → Accès automatique (Realtime)</div><div class="task-desc">Admin active le compte → utilisateur redirigé automatiquement sans recharger</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m3"><div class="task-row"><div class="cb" onclick="tick('t-m3')"></div><div class="task-body"><div class="task-title">Complétion profil (photo + CNI obligatoires)</div><div class="task-desc">Photo réelle, CIP/CNI, genre, date de naissance (DatePicker), adresse complète</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m4"><div class="task-row"><div class="cb" onclick="tick('t-m4')"></div><div class="task-body"><div class="task-title">Recherche trajets avec Google Places autocomplete</div><div class="task-desc">AddressInput avec suggestions Google Places. DatePicker pour la date. Résultats en temps réel.</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m5"><div class="task-row"><div class="cb" onclick="tick('t-m5')"></div><div class="task-body"><div class="task-title">Écrire au conducteur avant réservation</div><div class="task-desc">Bouton "Écrire au conducteur" sur la page trajet, crée une conversation directe</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m6"><div class="task-row"><div class="cb" onclick="tick('t-m6')"></div><div class="task-body"><div class="task-title">Réservation + paiement escrow</div><div class="task-desc">Réserve → conducteur approuve → passager paie → fonds conservés → libérés à la fin</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m7"><div class="task-row"><div class="cb" onclick="tick('t-m7')"></div><div class="task-body"><div class="task-title">Confirmation départ + arrivée (2 parties)</div><div class="task-desc">Les 2 parties confirment dans l'app pour déclencher le paiement du conducteur</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m8"><div class="task-row"><div class="cb" onclick="tick('t-m8')"></div><div class="task-body"><div class="task-title">Demande conducteur → Dossier → Validation admin</div><div class="task-desc">CNI + selfie + véhicule → admin valide/refuse/demande correction → Realtime</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m9"><div class="task-row"><div class="cb" onclick="tick('t-m9')"></div><div class="task-body"><div class="task-title">Publication trajet avec Google Places + prix auto</div><div class="task-desc">Adresses avec autocomplete. DateTimePicker. Prix calculé selon distance (km × tarif).</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m10"><div class="task-row"><div class="cb" onclick="tick('t-m10')"></div><div class="task-body"><div class="task-title">Chat texte + photos + audio (enregistrement)</div><div class="task-desc">Messages texte, envoi photos (caméra/galerie), enregistrement audio (maintenir bouton). Realtime.</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m11"><div class="task-row"><div class="cb" onclick="tick('t-m11')"></div><div class="task-body"><div class="task-title">Évaluation post-trajet (note + commentaire)</div><div class="task-desc">Disponible après confirmation d'arrivée des 2 parties. Met à jour la note moyenne.</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m12"><div class="task-row"><div class="cb" onclick="tick('t-m12')"></div><div class="task-body"><div class="task-title">Période d'essai 14 jours (cahier des charges)</div><div class="task-desc">Bannière dans l'accueil affichant les jours restants. Configurable par l'admin.</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+    <div class="task" id="t-m13"><div class="task-row"><div class="cb" onclick="tick('t-m13')"></div><div class="task-body"><div class="task-title">Déconnexion → redirection onboarding</div><div class="task-desc">Après logout, l'utilisateur est renvoyé vers l'écran d'accueil public sans bug</div><div class="tags"><span class="tag t-mobile">Mobile</span></div></div></div></div>
+  </div>
+
+  <h3 style="font-size:15px;font-weight:700;margin:20px 0 12px;color:#374151">✅ Tests à valider</h3>
+  <div class="grid">
+    <div class="task" id="t-test1"><div class="task-row"><div class="cb" onclick="tick('t-test1')"></div><div class="task-body"><div class="task-title">Test : inscription → compte en attente → validation admin</div><div class="task-desc">Vérifier que le Realtime fonctionne bien et que la redirection est automatique</div></div></div></div>
+    <div class="task" id="t-test2"><div class="task-row"><div class="cb" onclick="tick('t-test2')"></div><div class="task-body"><div class="task-title">Test : demande conducteur → apparaît dans admin</div><div class="task-desc">La demande doit apparaître instantanément dans le dashboard admin sans recharger</div></div></div></div>
+    <div class="task" id="t-test3"><div class="task-row"><div class="cb" onclick="tick('t-test3')"></div><div class="task-body"><div class="task-title">Test : approuver conducteur → rôle mis à jour</div><div class="task-desc">L'utilisateur voit son statut changer en temps réel dans driver/status.tsx</div></div></div></div>
+    <div class="task" id="t-test4"><div class="task-row"><div class="cb" onclick="tick('t-test4')"></div><div class="task-body"><div class="task-title">Test : autocomplétion Google Places dans search et create-trip</div><div class="task-desc">Taper "Coto" → voir les suggestions. Sélectionner → coordonnées GPS enregistrées.</div></div></div></div>
+    <div class="task" id="t-test5"><div class="task-row"><div class="cb" onclick="tick('t-test5')"></div><div class="task-body"><div class="task-title">Test : trajet complet bout en bout</div><div class="task-desc">Conducteur publie → passager réserve → paye → confirme départ → confirme arrivée → évalue</div></div></div></div>
+    <div class="task" id="t-test6"><div class="task-row"><div class="cb" onclick="tick('t-test6')"></div><div class="task-body"><div class="task-title">Test : envoi audio dans le chat</div><div class="task-desc">Maintenir le bouton micro → relâcher → audio envoyé et lisible dans la conversation</div></div></div></div>
+  </div>
+</div>
+
+<script>
+const KEY = 'wanilo_v4';
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e){}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+function tick(id) {
+  state[id] = !state[id];
+  localStorage.setItem(KEY, JSON.stringify(state));
+  render(id);
+  updateProgress();
+}
+
+function render(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const cb = el.querySelector('.cb');
+  const title = el.querySelector('.task-title');
+  const done = !!state[id];
+  cb.classList.toggle('checked', done);
+  cb.textContent = done ? '✓' : '';
+  title && title.classList.toggle('done-text', done);
+  el.classList.toggle('done', done);
+}
+
+function updateProgress() {
+  const tasks = document.querySelectorAll('.task[id]');
+  const total = tasks.length;
+  const done = [...tasks].filter(t => state[t.id]).length;
+  const critLeft = [...tasks].filter(t => !state[t.id] && t.classList.contains('critical')).length;
+  document.getElementById('pFill').style.width = total ? `${done/total*100}%` : '0%';
+  document.getElementById('pCount').textContent = `${done} / ${total}`;
+  document.getElementById('s-total').textContent = total;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-left').textContent = total - done;
+  document.getElementById('s-crit').textContent = critLeft;
+}
+
+// Init all task cards
+document.querySelectorAll('.task[id]').forEach(t => render(t.id));
+updateProgress();
+</script>
+</body>
+</html>
